@@ -20,7 +20,7 @@ local function set_winhighlight(win, value)
 end
 
 local function resolve_bg(value)
-	if type(value) ~= "string" then
+	if type(value) ~= "string" or value:match("^#%x%x%x%x%x%x$") then
 		return value
 	end
 
@@ -150,6 +150,7 @@ end
 
 local function update_winhighlight()
 	local opts = config.options
+	local inactive_bg = resolve_dim_bg(opts)
 	local current = vim.api.nvim_get_current_win()
 	local wins = vim.api.nvim_tabpage_list_wins(0)
 
@@ -164,7 +165,7 @@ local function update_winhighlight()
 					mapping = "Normal:FocusActiveNormal"
 				end
 			else
-				if opts.inactive_bg then
+				if inactive_bg then
 					mapping = "Normal:FocusDimNormal,SignColumn:FocusDimSignColumn,EndOfBuffer:FocusDimEndOfBuffer,NormalFloat:FocusDimNormalFloat"
 				end
 			end
