@@ -1,148 +1,113 @@
-# focus.nvim
+<h1 align="center"><img src="docs/images/focus.svg" width="100%" alt="focus.nvim"></h1>
 
-A Neovim plugin that enhances visual focus by dimming inactive windows, helping you maintain concentration without changing your workflow or window layout.
+<p align="center">
+  Dim inactive splits. Keep your layout.<br>
+  The highlight follows you between windows.
+</p>
 
-## Features
+<p align="center">
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#try-it">Try it</a> &nbsp;·&nbsp;
+  <a href="#configure">Configure</a> &nbsp;·&nbsp;
+  <a href="#colors">Colors</a>
+</p>
 
-- **Visual focus without layout changes** - Keeps your window arrangement intact while clearly highlighting your active workspace
-- **Zero configuration required** - Works out of the box with sensible defaults
-- **Lightweight and fast** - Minimal performance impact, no delays or lag
-- **Automatic window tracking** - Seamlessly updates focus as you navigate between windows
-- **Customizable highlight colors** - Adjust dimming colors to match your theme and preferences
-- **Consistent dimming** - Applies to sign column, end-of-buffer, and floating windows
-- **Auto enable mode** - Optionally toggle focus based on active split count
-- **Neovim 0.9+ compatibility** - Built for modern Neovim with stable API support
+<p align="center">
+  <img src="docs/images/splits.svg" width="100%" alt="Two Lua files side by side. The active split is blue and the other has a darker background.">
+  <br>
+  <sub>Custom backgrounds with syntax colors intact.</sub>
+</p>
 
-## Installation
+## Install
 
-### Using lazy.nvim
-
-Basic installation with default settings:
+Add this spec to [lazy.nvim](https://github.com/folke/lazy.nvim) on Neovim 0.9 or newer.
 
 ```lua
-{
-  'willsantiagomedina/focus.nvim',
-  config = function()
-    require('focus').setup()
-  end
+return {
+	"willsantiagomedina/focus.nvim",
+	main = "focus",
+	lazy = false,
+	opts = {},
+	keys = {
+		{ "<leader>uf", "<cmd>Focus<cr>", desc = "Toggle focus" },
+	},
 }
 ```
 
-With custom configuration:
+If you manage plugins yourself, call `require("focus").setup()` after loading the plugin.
+
+## Try it
+
+1. Run `:vsplit` to open a second window.
+2. Run `:Focus` to dim the other window.
+3. Press <kbd>Ctrl</kbd> + <kbd>w</kbd>, then <kbd>w</kbd> to switch windows.
+4. Run `:Focus` again to restore your previous window highlights.
+
+The example maps `<leader>uf` to the same toggle. For a script, use an explicit command to set the state.
+
+| Command | Lua equivalent |
+| --- | --- |
+| `:Focus` | `require("focus").toggle()` |
+| `:FocusEnable` | `require("focus").enable()` |
+| `:FocusDisable` | `require("focus").disable()` |
+
+## Configure
+
+By default, you turn on focus mode with `:Focus`. To turn it on when you open a second split, replace `opts = {}` in the spec with this table.
 
 ```lua
-{
-  'willsantiagomedina/focus.nvim',
-  config = function()
-    require('focus').setup({
-      enable_on_startup = false,
-      inactive_bg = '#1e1e1e',
-      active_bg = false,
-      auto_enable = false,
-    })
-  end
-}
+opts = {
+	auto_enable = true,
+},
 ```
 
-## Usage
+Automatic mode counts regular windows in the current tab. Floating windows do not count. When you switch windows or tabs, the split count can override a manual toggle.
 
-Toggle focus mode on and off with the `:Focus` command:
+| Option | Default | Effect |
+| --- | --- | --- |
+| `enable_on_startup` | `false` | Turn on focus mode during setup. |
+| `auto_enable` | `false` | Turn focus mode on for multiple splits and off for one. |
+| `inactive_bg` | `"#1c1c1c"` | Set the background of inactive windows. |
+| `active_bg` | `false` | Keep the active window's theme background. |
+| `dim_amount` | `0.25` | Set the blend ratio when `inactive_bg` is `false`. |
 
-```vim
-:Focus
-```
+## Colors
 
-You can also explicitly enable or disable focus mode:
-
-```vim
-:FocusEnable
-:FocusDisable
-```
-
-### Keybinding Example
-
-Add a keybinding to quickly toggle focus mode:
+To match the preview, use these colors in your plugin spec.
 
 ```lua
-vim.keymap.set('n', '<leader>f', ':Focus<CR>', { desc = 'Toggle focus mode' })
+opts = {
+	active_bg = "#22344e",
+	inactive_bg = "#101522",
+},
 ```
 
-## Configuration
+Set `active_bg = false` to keep your theme's background or `active_bg = "NONE"` for transparency.
+You can also use the name of a highlight group that defines a background.
 
-### Default Configuration
+### Blend theme colors
+
+Set `inactive_bg = false` to blend the active background toward your theme's `NormalNC` background. If `NormalNC` has no background, the plugin blends toward black.
 
 ```lua
-require('focus').setup({
-  enable_on_startup = false,  -- Start with focus mode enabled
-  inactive_bg = '#1e1e1e',    -- Background color for inactive windows
-  active_bg = false,          -- Set to false to keep the colorscheme background
-  dim_amount = false,         -- Auto-compute inactive_bg by darkening current bg (0..1)
-  auto_enable = false,        -- Auto toggle when more than one split is open
-})
+opts = {
+	inactive_bg = false,
+	dim_amount = 0.35,
+},
 ```
 
-### Custom Colors
+Use `0` for the active color or `1` for the target color. If both colors match, use a fixed `inactive_bg` instead. A transparent base has no color to blend.
 
-Adjust the dimming effect to match your colorscheme:
+<details>
+<summary>Use a named highlight group</summary>
 
 ```lua
-require('focus').setup({
-  inactive_bg = '#2d2d2d',  -- Lighter dim
-})
+vim.api.nvim_set_hl(0, "DimSplit", { bg = "#101522" })
+require("focus").setup({ inactive_bg = "DimSplit" })
 ```
 
-Or use a darker dim:
+Older configs can still use `dim_bg` as an alias for `inactive_bg`.
 
-```lua
-require('focus').setup({
-  inactive_bg = '#0d0d0d',  -- Darker dim
-})
-```
+</details>
 
-### Using Custom Highlight Groups
-
-You can also define custom highlight groups instead of using color values directly:
-
-```lua
--- Define custom highlight
-vim.api.nvim_set_hl(0, 'MyInactiveBg', { bg = '#1a1a1a' })
-
-require('focus').setup({
-  inactive_bg = 'MyInactiveBg',
-  -- Set to 'NONE' if you want a transparent active window background
-  active_bg = 'NONE',
-})
-```
-
-### Dim Amount (Auto-calc)
-
-If you prefer an auto-calculated dim based on your current background:
-
-```lua
-require('focus').setup({
-  inactive_bg = false,
-  dim_amount = 0.25, -- 0..1, higher means darker inactive windows
-})
-```
-
-### Compatibility Note
-
-If you previously used `dim_bg`, it is still supported and mapped to `inactive_bg`.
-
-## Philosophy
-
-**Invisibility until needed** - focus.nvim stays out of your way until you explicitly enable it. No automatic behavior that might surprise you or interfere with your workflow.
-
-**Preserving user workflow** - Your window layout, splits, and navigation remain unchanged. The plugin only affects visual presentation, not functionality.
-
-**Doing one thing well** - focus.nvim has a singular purpose: helping you visually identify your active window. It doesn't try to manage layouts, resize windows, or handle splits.
-
-**Performance priority** - The plugin is designed to be imperceptible in terms of performance. No background processes, no polling, no delays.
-
-## Requirements
-
-- Neovim >= 0.9.0
-
-## License
-
-MIT
+[Default settings](lua/focus/config.lua) · [Window highlights](lua/focus/windows.lua) · MIT

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="244" viewBox="0 0 864 195">
+  <title>Moving between two Neovim splits with focus.nvim</title>
+  <desc>The current split has a blue background. The other split has a dark background. The Lua syntax colors and window sizes stay the same.</desc>
+  <style>
+    text { font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; fill: #d6dfef }
+    .number { fill: #7585a4 }
+    .fn { fill: #87cef8 }
+    .keyword { fill: #c9a5fa }
+    .value { fill: #a6e4c6 }
+    .left { opacity: 1 }
+    .right { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .left, .right { animation: switch 6s steps(1,end) infinite }
+      .right { animation-delay: -3s }
+      @keyframes switch { 0%,100% { opacity: 1 } 50% { opacity: 0 } }
+    }
+  </style>
+  <rect width="864" height="195" rx="8" fill="#101522"/>
+  <g fill="#22344e">
+    <rect class="left" width="431" height="195" rx="8"/>
+    <rect class="right" x="433" width="431" height="195" rx="8"/>
+  </g>
+  <path stroke="#465372" d="M432 0v195"/>
+  <path fill="#19243a" d="M0 160h431v35H8q-8 0-8-8zm433 0h431v27q0 8-8 8H433z"/>
+  <g fill="#315267">
+    <rect class="left" y="160" width="431" height="35"/>
+    <rect class="right" x="433" y="160" width="431" height="35"/>
+  </g>
+  <g class="number">
+    <text x="18" y="32" class="number">1<tspan x="18" dy="26">2</tspan><tspan x="18" dy="26">3</tspan><tspan x="18" dy="26">4</tspan><tspan x="18" dy="26">5</tspan></text>
+    <text x="451" y="32" class="number">1<tspan x="451" dy="26">2</tspan><tspan x="451" dy="26">3</tspan><tspan x="451" dy="26">4</tspan><tspan x="451" dy="26">5</tspan></text>
+  </g>
+  <text x="49" y="32"><tspan class="keyword">local</tspan> focus = <tspan class="fn">require</tspan>(<tspan class="value">"focus"</tspan>)</text>
+  <text x="49" y="84">focus.<tspan class="fn">setup</tspan>({</text>
+  <text x="70" y="110">auto_enable = <tspan class="keyword">true</tspan>,</text>
+  <text x="49" y="136">})</text>
+  <text x="482" y="32"><tspan class="keyword">local</tspan> map = vim.keymap.set</text>
+  <text x="482" y="84"><tspan class="fn">map</tspan>(<tspan class="value">"n"</tspan>, <tspan class="value">"&lt;leader&gt;uf"</tspan>,</text>
+  <text x="503" y="110" class="value">"&lt;cmd&gt;Focus&lt;cr&gt;"</text>
+  <text x="482" y="136">)</text>
+  <g fill="#78e4d4">
+    <rect class="left" x="261" y="95" width="9" height="19"/>
+    <rect class="right" x="678" y="95" width="9" height="19"/>
+  </g>
+  <text x="18" y="183">init.lua</text>
+  <text x="451" y="183">keys.lua</text>
+</svg>
