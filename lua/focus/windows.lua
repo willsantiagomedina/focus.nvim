@@ -173,7 +173,6 @@ local function update_winhighlight()
 		end
 	end
 end
-end
 
 local function is_focusable_window(win)
 	local cfg = vim.api.nvim_win_get_config(win)
